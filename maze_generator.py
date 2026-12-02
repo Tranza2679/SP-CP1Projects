@@ -32,12 +32,37 @@ def carve_path(grid_row, grid_column, turtle):
 
 def create_maze():
     grid = []
+    i = 0
+    num = 0
     for i in range(0,8):
         column_list = []
         for num in range(0,8):
-            column_list.append(random.randint(0,1))
+            random_num = random.randint(1,10)
+            if random_num <= 5:
+                column_list.append(0)
+            else:
+                column_list.append(1)
+            num += 1
         grid.append(column_list)
+        i += 1
+        grid[0][]
+    return grid
+
+def create_square(turtle):
+    turtle.pendown()
+    i = 0
+    turtle.begin_fill()
+    for i in range(4):
+        turtle.left(90)
+        turtle.forward(25)
+        i += 1
+    turtle.end_fill()
+
+    
 
 screen, t = setupScreen()
-carve_path(8,8, t)
+"""carve_path(8,8, t)"""
+create_square(t)
+grid = create_maze()
+print(grid)
 turtle.exitonclick()
