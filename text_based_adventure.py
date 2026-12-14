@@ -161,14 +161,6 @@ def special_abilities(weapon):
 
 
 def user_combat(attack, health, defense, charge, enemy_health, enemy_defense, weapon, level):
-    """global attack
-    global negative_effect
-    global ammo
-    global counter
-    global defense
-    global heal
-    global change
-    global enemy_guard"""
     global item_attack
     global item_defense
     global special_ability
@@ -188,29 +180,68 @@ def user_combat(attack, health, defense, charge, enemy_health, enemy_defense, we
                    
     if action == 1: #Doing a basic attack on the enemy if they are guarding or not, and changes effects or what is printed out based on the faction choosed
         print("You use your turn to do a basic attack on the enemy.")
+        while True:
+            try:
+                action = str(input("Will you use your skill to clash with the enemy's skill or will you do an unopposed attack")).strip()
+                if action != "clash" and action != "unopposed":
+                    print("Note please just write clash or unopposed.")
+                    continue
+            except:
+                print("You are unable to do that")
+            else:
+                break
         item_attack, item_defense, special_ability = special_abilities(weapon)        
         if level == 65:
-            basic_attack = (random.randint(15,30) + item_attack) - enemy_defense
-            enemy_health -= basic_attack
+            basic_attack = (random.randint(15,30) + item_attack + attack) - enemy_defense
+            if action == "clash":
+                return basic_attack, action
+            else:
+                enemy_health -= basic_attack
         elif level == 56:
-            basic_attack = (random.randint(10,25) + item_attack) - enemy_defense
-            enemy_health -= basic_attack
+            basic_attack = (random.randint(10,25) + item_attack + attack) - enemy_defense
+            if action == "clash":
+                return basic_attack, action
+            else:
+                enemy_health -= basic_attack
         elif level == 50:
-            basic_attack = (random.randint(10,20)+item_attack) - enemy_defense
-            enemy_health -= basic_attack
+            basic_attack = (random.randint(10,20)+item_attack + attack) - enemy_defense
+            if action == "clash":
+                return basic_attack, action
+            else:
+                enemy_health -= basic_attack
         elif level == 45:
-            basic_attack = (random.randint(5,20)+item_attack)
+            basic_attack = (random.randint(5,20)+item_attack + attack) - enemy_defense 
+            if action == "clash":
+                return basic_attack, action
+            else:
+                enemy_health -= basic_attack
         elif level == 37:
-            pass
+            basic_attack = (random.randint(5,20)+item_attack + attack) - enemy_defense 
+            enemy_health -= basic_attack
         elif level == 30:
-            pass
+            basic_attack = (random.randint(5,20)+item_attack + attack) - enemy_defense 
+            if action == "clash":
+                return basic_attack, action
+            else:
+                enemy_health -= basic_attack
         elif level == 25:
-            pass
+            basic_attack = (random.randint(5,20)+item_attack + attack) - enemy_defense 
+            if action == "clash":
+                return basic_attack, action
+            else:
+                enemy_health -= basic_attack
         elif level == 20:
-            pass
+            basic_attack = (random.randint(5,20)+item_attack + attack) - enemy_defense 
+            if action == "clash":
+                return basic_attack, action
+            else:
+                enemy_health -= basic_attack
         elif level == 15:
-            basic_attack = (random.randint()+item_attack)
-            pass
+            basic_attack = (random.randint(5,20)+item_attack + attack) - enemy_defense 
+            if action == "clash":
+                return basic_attack, action
+            else:
+                enemy_health -= basic_attack
         for i,item in weapon_list(0,15):
             if item == weapon and i <= 7:
                 if i <= 2 and i != 3:
@@ -219,6 +250,7 @@ def user_combat(attack, health, defense, charge, enemy_health, enemy_defense, we
                     tremor += random.randint(2,5)
                 else:
                     tremor += random.randint(5,10)
+                print(f"You inflicted {tremor} tremor on the enemy")
             elif item == weapon and i >= 7:
                 if i <= 11 and i != 12:
                     bleed += random.randint(2,6)
@@ -226,10 +258,14 @@ def user_combat(attack, health, defense, charge, enemy_health, enemy_defense, we
                     bleed += random.randint(1,3)
                 elif i <= 13 and i != 15:
                     bleed += random.randint(3,7)
-                if i == 15:
+                elif i == 15:
                     bleed += random.randint(5,15)
+                print(f"You inflicted {bleed} bleed on the enemy")
             else:
                 pass
+        charge += random.randint(3,5)
+        print(f"Your attack did {basic_attack} damage")
+        return enemy_health, tremor, bleed, charge
 
     elif action == 2:
         if charge >= 10:
@@ -276,6 +312,7 @@ def user_combat(attack, health, defense, charge, enemy_health, enemy_defense, we
         guard = True
     elif action == 4:
         print("NO")
+    return enemy_health, health, 
 
 def enemyCombat(enemy_attack, enemy_health, user_defense, user_health, enemy_charge, enemy_name):
     global patterns
@@ -289,11 +326,13 @@ def enemyCombat(enemy_attack, enemy_health, user_defense, user_health, enemy_cha
             pattern_change += 1
         elif skill == "What's your price range?":
             user_health -= ((random.randint(4,8)+ enemy_attack) - user_defense)
+            enemy_tremor += random.randint(1,5)
             pattern_change += 1
         elif skill == "we don't need to do anything":
-            user_health -= ((random.randint(5,10) + enemy_attack) - user_defense)
+            user_health -= ((random.randint(5,10) + enemy_attack + enemy_tremor) - user_defense)
             pattern_change = 0
-    elif enemy_name == "Gustavo": 
+        return user_health, enemy_tremor
+    elif enemy_name == "Gustave": 
         pass
     elif enemy_name == "Le Rouge salesman":
         pass
@@ -313,6 +352,150 @@ def enemyCombat(enemy_attack, enemy_health, user_defense, user_health, enemy_cha
     return user_health, enemy_health, pattern_change
 
 def warden(current_path, choice):
-    pass
+    if current_path == 'Le Kaki':
+        warden_fight = True
+    else:
+        warden_fight = False
 
-   
+    if choice == True and warden_fight == True:
+        return 1
+    elif choice == True and warden_fight != True:
+        return 2
+    else:
+        return 3
+
+def shop(items_list, cost, money, money_spent):
+    items_cost = {
+
+    }
+    bought = []
+    for item, c in zip(items_list, cost):
+        print(f"{item}:{c}")
+        items_cost[item] = c
+    while True:
+        while True:
+            try:
+                user_input = str(input("Will you buy anything? (Y/N):")).upper().strip()
+                if user_input not in ("Y", "N"):
+                    print("Please write Y or N")
+                    continue
+            except:
+                print("You can't do that")
+            else:
+                break
+        if user_input == "Y":
+            while True:
+                try:
+                    get = str(input('What will you buy? '))
+                    if get not in items:
+                        print("That is not an avaiable item.")
+                        continue
+                except:
+                    print("You can't write that")
+                else:
+                    break
+            cost_item = items_cost[get]
+            if cost_item > money:
+                print("You are unable to buy that as it costs too much.")
+            else:
+                money -= cost_item
+                money_spent += cost_item
+                bought.append(get)
+                print(f"Bought {get}. Remaining money: {money}")
+        else:
+            break
+    return money, money_spent, bought
+
+def add_items(items_list, health, attack, defense, min, max):
+    for item in items_list:
+        items.append(item)
+        stat = random.randint(1,3)
+        if stat == 1:
+            health += random.randint(min,max)
+        elif stat == 2:
+            attack += random.randint(min,max)
+        elif stat == 3:
+            attack += random.randint(min, max)
+
+def find_rank(money_spent):
+    if money_spent >= 8481:
+        print("You are currently Diamond Rank")
+        level = 65
+        rank = "Diamond"
+    elif money_spent >= 5471:
+        print("You are currently Onyx Rank")
+        level = 56
+        rank = 'onyx'
+    elif money_spent >= 4421:
+        print("You are currently Sapphire Rank")
+        level = 50
+        rank = ''
+    
+
+
+            
+
+def objectives(path,num_use, complete,num_remove, first_time):
+    if path == "Le Noir" and first_time == True:
+        objectives = ["Browse the clothing display", "Fend off hostile Noir Employee", "Head to the Rouges' store", "Find a Huge Needle", "Go shopping for clothes", "To the escalator", "Take the escalator", "Go to boutique du Rouge", "Talk to the 3F manager", "Grab Audiotape", "Show audiotape to L'inamovible", "Go to alteration shop", "Go to Maison de Noir." "Explore 4F", "Meet the owner of the furniture hall", "Deliver the new clothes to the Arc Floor Lamp", "Take more clothes from happy closet", "Deliver the clothes to the furnishings", "Return to happy closet", "Bring the noirs up to speed", "Head to the basement", "Go to the food court", "Fight Sous Chef", "Visit Boucher", "Bring back the cut of meat Boucher wants", "Head to B2F", "Explore B2F", "Head to the Skein nest", "Head to the dye house", "Find Naked and negotiate", "Ask palette for the special dye", "Burst the tears at the dye storage", "Trade with Naked for the golden dye", "Return to the B2F floor manager", "Hold off the intruders"]
+        return objectives
+    elif path == 'Le Noir' and complete == False:
+        print(objectives[num_use])
+    elif path == 'Le Noir' and complete == True:
+        del objectives[num_remove]
+    else:
+        pass
+
+def floor_one(current_path, first_time):
+    if current_path == "Le Noir" and first_time == True:
+        print("You wake up in the middle of a department store. Moments before, you were sentenced to death for returning back to where you were born")
+        current_location = "Casualwear Hall"
+    else:
+        pass
+
+    while True:
+        if current_path == "Le Noir":
+            if current_location == "Casualwear Hall":
+                if first_time == True:
+                    print("You see a mysterious person in a black hooded cloak walk towards you. \"You're new here aren't you? Well since I'm so kind I'll fill you in with some information. This here is the Grand Magasin Sisyphe, the punishment for people like you. You should probably put some better clothes on, but what do I know, and I have a feeling you're already familar with this place.\"")
+                    first_time = False
+                print("You see a bunch of people walking around wearing rags of sorts.")
+                print("You notice a map of where you can go. It says that you are currently in the Casualwear hall. The places you can go is the beauty hall, the Le Rouge Contemporary hall and Le Noir Contempory hall.")
+
+            elif current_location == "Beauty Hall":
+                print("You go to the Beauty Hall. There's nothing really notable here. You see the same people in ragged clothes with jars as they endlessely attempt to find eyeballs")
+            elif current_location == "Le Rouge Contemporary Hall":
+                print("dih")
+            elif current_location == "Le Noir Contemporary Hall":
+                print("Poop")
+            while True:
+                try:
+                    where_to_go = input("Where will you go from these locations: ").title().strip()
+                    if where_to_go != "Beauty Hall" and where_to_go != "Le Rouge Contemporary Hall" and where_to_go != "Le Noir Contemporary Hall" and where_to_go != 'Casualwear Hall':
+                        print("It seems you can't go there...")
+                        continue
+                    elif where_to_go == current_location:
+                        print("Aren't you already there?")
+                except:
+                    print("That's not an option you have, isn't it?")
+                else:
+                    break
+            current_location = where_to_go
+
+def floor_two(current_path,conditionals):
+    if current_path == "Le Noir":
+        print("As you head up the elevator. You find yourself in an area compossed of mostly red.")
+        current_location = "elevator room"
+        if current_location == "elevator room" and conditionals == True:
+            print("There you see the entrance of the Luxury Hall and many Seniors of Le Rouge. The seniors seem to be destroying bodies of people who were with Le Noir. Interestingly you see")
+
+            
+
+
+"""def map(location):
+    while True:
+        try:
+            where_to_go = str(input("Where will you go?"))
+            if where_to_go not in gms_map["FLoor one"].keys() or where_to_go not in gms_map["Floor two"].keys() or where_to_go not in gms_map[]"""
+
+floor_one("Le Noir", True)
