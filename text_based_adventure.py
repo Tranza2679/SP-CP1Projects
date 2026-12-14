@@ -315,11 +315,41 @@ def user_combat(attack, health, charge, enemy_health, enemy_defense, weapon, lev
         guard = True
         charge += 7
     elif action == 4:
-        print("NO")
+        if special_ability == "Un, Deux":
+            print(f"You use your special ability: {special_ability}")
+            basic_attack += (random.randint(1,4) + attack + item_attack) 
+            enemy_health -= basic_attack
+            tremor += 3
+            basic_attack += (random.randint(1,4) + attack + item_attack) 
+            enemy_health -= basic_attack
+            tremor += 3
+            print(f"The enemy now has {enemy_health} health remaining, and {tremor} tremor")
+        elif special_ability == "Le Noir: Fabric":
+            print(f"You use your special ability: {special_ability}")
+            shield_health += (attack + defense + item_attack + tremor)
+            print(f"Gain Shield health by attack, defense, and tremor: {shield_health}")
+        elif special_ability == "Ushering Custommer":
+            print(f"You use your special ability: {special_ability}")
+            tremor += (random.randint(4,8) + attack)
+            enemy_health -= tremor
+            print(f"You deal damage based on tremor on target. The enemy now has {enemy_health} health remaining and {tremor} tremor")
+        elif special_ability == "Feedback":
+            print(f"You use your special ability: {special_ability}")
+            tremor *= 2
+            shield_health += int((tremor + defense)/ 2)
+            print(f"You multiply the tremor on the target by 2. Current Tremor: {tremor}. Gain Shield health bby tremor and defense divided by 2. Current Shield health: {shield_health}")
+        elif special_ability == "The Lord's Will and Values Be With Us":
+            print(f"You use your special ability: {special_ability}")
+            tremor *= 2
+            shield_health +=(tremor+defense)
+            enemy_health -= shield_health
+            print(f"You multiple tremor by 2. Current tremor: {tremor}. You gain shield health by tremor and defense")
+
     
     if enemy_bleed >= 0:
         health -= enemy_bleed
     return enemy_health, health, guard
+
 
 def enemyCombat(enemy_attack, enemy_health, user_defense, user_health, enemy_name):
     global patterns
@@ -422,13 +452,24 @@ def pwie(user,health, attack, charge, ally_charge, item_one, item_two, enemy_hea
             ally_pattern_change += 1
     elif skill == "Bapatism of Crimson Nails":
         if item_two == True:
-            enemy_health -= (random.randint(3,7) + attack + charge)
+            enemy_health -= (random.randint(3,7) + attack + ally_charge)
             bleed += random.randint(3,7)
-            enemy_health -= (random.randint(3,7) + attack + charge)
+            enemy_health -= (random.randint(3,7) + attack + ally_charge)
             bleed += random.randint(3,7)
-            enemy_health -= (random.randint(3,7) + attack + charge)
+            enemy_health -= (random.randint(3,7) + attack + ally_charge)
             bleed += random.randint(3,7)
             ally_pattern_change = 0
+            ally_charge = 0
+        else:
+            enemy_health -= (random.randint(1,5) + attack + ally_charge)
+            bleed += random.randint(1,5)
+            enemy_health -= (random.randint(1,5) + attack + ally_charge)
+            bleed += random.randint(1,5)
+            enemy_health -= (random.randint(1,5) + attack + ally_charge)
+            bleed += random.randint(1,5)
+            ally_pattern_change = 0
+            ally_charge = 0
+    return ally_pattern_change, bleed, enemy_health, ally_charge
 
 def warden(current_path, choice):
     if current_path == 'Le Kaki':
@@ -542,14 +583,6 @@ def objectives(path,num_use, complete,num_remove, first_time):
         pass
 
 def floor_one(current_path, first_time):
-    global tremor
-    global bleed
-    global enemy_tremor
-    global enemy_bleed
-    global pattern_change
-    global user_health
-    global preservation
-    global pulsation
     if current_path == "Le Noir" and first_time == True:
         print("You wake up in the middle of a department store. Moments before, you were sentenced to death for returning back to where you were born")
         current_location = "Casualwear Hall"
