@@ -391,8 +391,44 @@ def pwie(user,health, attack, charge, ally_charge, item_one, item_two, enemy_hea
         user += (random.randint(10, 15) + attack)
         ally_charge += random.randint(1,3)
     elif skill == "Go away":
-        enemy_health -= (random.randint(7,13) + attack)
-        ally_charge += random.randint(1,3)
+        if item_two == True:
+            enemy_health -= (random.randint(10,20) + attack)
+            ally_charge += random.randint(3,5)
+            bleed += random.randint(5,8)
+            ally_pattern_change += 1
+        elif item_two == False:
+            enemy_health -= (random.randint(7,14) + attack)
+            ally_charge += random.randint(1,3)
+            bleed += random.randint(3,5)
+            ally_pattern_change += 1
+    elif skill == "Perk Up":
+        user += (random.randint(15,25) + attack)
+        ally_charge += random.randint(1,5)
+        ally_pattern_change += 1
+    elif skill == "Crimson Nail":
+        if item_one == True:
+            enemy_health -=(random.randint(7,14) + attack)
+            bleed += random.randint(3,5)
+            enemy_health -=(random.randint(7,14) + attack)
+            bleed += random.randint(3,5)
+            ally_charge += random.randint(3,5)
+            ally_pattern_change += 1
+        else:
+            enemy_health -= (random.randint(3,7) + attack)
+            bleed += random.randint(1,3)
+            enemy_health -= (random.randint(3,7) + attack)
+            bleed += random.randint(1,3)
+            ally_charge += random.randint(1,2)
+            ally_pattern_change += 1
+    elif skill == "Bapatism of Crimson Nails":
+        if item_two == True:
+            enemy_health -= (random.randint(3,7) + attack + charge)
+            bleed += random.randint(3,7)
+            enemy_health -= (random.randint(3,7) + attack + charge)
+            bleed += random.randint(3,7)
+            enemy_health -= (random.randint(3,7) + attack + charge)
+            bleed += random.randint(3,7)
+            ally_pattern_change = 0
 
 def warden(current_path, choice):
     if current_path == 'Le Kaki':
