@@ -17,6 +17,10 @@ bleed = 0
 enemy_tremor = 0
 enemy_bleed = 0
 pattern_change = 0
+attack = 5
+user_health = 50
+defense = 3
+ally_pattern_change = 0
 rank = ""
 items = []
 weapons_list_owned = []
@@ -160,9 +164,8 @@ def special_abilities(weapon):
         return item_attack, item_defense, special_ability
 
 
-def user_combat(attack, health, defense, charge, enemy_health, enemy_defense, weapon, level):
+def user_combat(attack, health, charge, enemy_health, enemy_defense, weapon, level):
     global item_attack
-    global item_defense
     global special_ability
     global basic_attack
     global guard
@@ -265,12 +268,12 @@ def user_combat(attack, health, defense, charge, enemy_health, enemy_defense, we
                 pass
         charge += random.randint(3,5)
         print(f"Your attack did {basic_attack} damage")
-        return enemy_health, tremor, bleed, charge
+        return enemy_health, health, tremor, bleed, charge
 
     elif action == 2:
         if charge >= 10:
             print("You use your special skill")
-            charge -= 15
+            charge -= 10
             for i,item in weapon_list(0,15):
                 if item == weapon and i <= 7:
                     if i <= 2 and i != 3:
@@ -308,13 +311,17 @@ def user_combat(attack, health, defense, charge, enemy_health, enemy_defense, we
             health -= ((20 - charge)(health * 0.03))
             print(f"You now have {health}")
     elif action == 3: 
-        print('You use your turn to guard.')
+        print('You use your turn to guard and gain some charge.')
         guard = True
+        charge += 7
     elif action == 4:
         print("NO")
-    return enemy_health, health, 
+    
+    if enemy_bleed >= 0:
+        health -= enemy_bleed
+    return enemy_health, health, guard
 
-def enemyCombat(enemy_attack, enemy_health, user_defense, user_health, enemy_charge, enemy_name):
+def enemyCombat(enemy_attack, enemy_health, user_defense, user_health, enemy_name):
     global patterns
     global skill
     if enemy_name == "Noir salesman":
@@ -324,13 +331,34 @@ def enemyCombat(enemy_attack, enemy_health, user_defense, user_health, enemy_cha
             user_health -= ((random.randint(3,6) + enemy_attack) - user_defense)
             enemy_tremor += random.randint(1,5)
             pattern_change += 1
+            print(f"Next Skill to be used: {skill}")
         elif skill == "What's your price range?":
             user_health -= ((random.randint(4,8)+ enemy_attack) - user_defense)
             enemy_tremor += random.randint(1,5)
             pattern_change += 1
-        elif skill == "we don't need to do anything":
+            print(f"Next Skill to be used: {skill}")
+        elif skill == "we don't need to do anything...!":
             user_health -= ((random.randint(5,10) + enemy_attack + enemy_tremor) - user_defense)
             pattern_change = 0
+            print(f"Next Skill to be used: {skill}")
+        return user_health, enemy_tremor
+    elif enemy_name == "Random Kaki":
+        patterns = ["It's mine!", "You won't take this from me!", "It's all mine!"]
+        skill = patterns[pattern_change]
+        if skill == "it's mine!":
+            user_health -= ((random.randint(3,5) + enemy_attack) - user_defense)
+            enemy_bleed += random.randint(1,5)
+            pattern_change += 1
+            print(f"Next Skill to be used: {skill}")
+        elif skill == "You won't take this from me!":
+            user_health -= ((random.randint(4,6)+ enemy_attack) - user_defense)
+            enemy_bleed += random.randint(1,5)
+            pattern_change += 1
+            print(f"Next Skill to be used: {skill}")
+        elif skill == "It's all mine!":
+            user_health -= ((random.randint(5,10) + enemy_attack) - user_defense)
+            pattern_change = 0
+            print(f"Next Skill to be used: {skill}")
         return user_health, enemy_tremor
     elif enemy_name == "Gustave": 
         pass
@@ -349,7 +377,22 @@ def enemyCombat(enemy_attack, enemy_health, user_defense, user_health, enemy_cha
     elif enemy_name == "Crimson God[Inchoate Life]":
         pass
 
-    return user_health, enemy_health, pattern_change
+    if bleed >= 1:
+        enemy_health -= bleed
+
+    return user_health, enemy_health, pattern_change,enemy_tremor, enemy_bleed
+
+def pwie(user,health, attack, charge, ally_charge, item_one, item_two, enemy_health):
+    global pattern
+    global skill 
+    pattern = ["Don't get hurty", "Go away", "Perk Up", "Crimson Nail", "Bapatism of Crimson Nails"]
+    skill = pattern[ally_pattern_change]
+    if skill == "Don't get hurty":
+        user += (random.randint(10, 15) + attack)
+        ally_charge += random.randint(1,3)
+    elif skill == "Go away":
+        enemy_health -= (random.randint(7,13) + attack)
+        ally_charge += random.randint(1,3)
 
 def warden(current_path, choice):
     if current_path == 'Le Kaki':
@@ -390,6 +433,8 @@ def shop(items_list, cost, money, money_spent):
                     if get not in items:
                         print("That is not an avaiable item.")
                         continue
+                    elif get in bought:
+                        print("You already bought that item.")
                 except:
                     print("You can't write that")
                 else:
@@ -415,21 +460,35 @@ def add_items(items_list, health, attack, defense, min, max):
         elif stat == 2:
             attack += random.randint(min,max)
         elif stat == 3:
-            attack += random.randint(min, max)
+            defense += random.randint(min, max)
+    return health, attack, defense
 
 def find_rank(money_spent):
-    if money_spent >= 8481:
-        print("You are currently Diamond Rank")
+    if money_spent >= 8371:
+        print("You are currently Diamond Tier")
         level = 65
-        rank = "Diamond"
-    elif money_spent >= 5471:
-        print("You are currently Onyx Rank")
+    elif money_spent >= 5361:
+        print("You are currently Onyx Tier")
         level = 56
-        rank = 'onyx'
-    elif money_spent >= 4421:
-        print("You are currently Sapphire Rank")
+    elif money_spent >= 4311:
+        print("You are currently Sapphire Tier")
         level = 50
-        rank = ''
+    elif money_spent >= 3231:
+        print("You are currently Ruby Tier")
+        level = 45
+    elif money_spent >= 2681:
+        print("You are currently Emerald Tier")
+        level = 37
+    elif money_spent >= 2221:
+        print("You are currently Amber Tier")
+        level = 32
+    elif money_spent >= 860:
+        print("You are currently Amethyst Tier")
+        level = 20
+    else:
+        print("You are currently Topaz Rank")
+        level = 15
+    return level
     
 
 
@@ -447,6 +506,14 @@ def objectives(path,num_use, complete,num_remove, first_time):
         pass
 
 def floor_one(current_path, first_time):
+    global tremor
+    global bleed
+    global enemy_tremor
+    global enemy_bleed
+    global pattern_change
+    global user_health
+    global preservation
+    global pulsation
     if current_path == "Le Noir" and first_time == True:
         print("You wake up in the middle of a department store. Moments before, you were sentenced to death for returning back to where you were born")
         current_location = "Casualwear Hall"
@@ -463,7 +530,15 @@ def floor_one(current_path, first_time):
                 print("You notice a map of where you can go. It says that you are currently in the Casualwear hall. The places you can go is the beauty hall, the Le Rouge Contemporary hall and Le Noir Contempory hall.")
 
             elif current_location == "Beauty Hall":
-                print("You go to the Beauty Hall. There's nothing really notable here. You see the same people in ragged clothes with jars as they endlessely attempt to find eyeballs")
+                print("You go to the Beauty Hall. There's nothing really notable here. You see the same people in ragged clothes with jars as they endlessely attempt to find eyeballs. One of these people notice you.")
+                print("Initiate Combat.")
+                enemy_health = 40
+                enemy_defense = 2
+                enemy_attack = 4
+                while True:
+                    enemy_health, user_health, tremor, bleed, preservation = user_combat(attack, user_health, preservation, enemy_health, enemy_defense, "Gaunlet", level=15)
+                    user_health, enemy_health, pattern_change, enemy_tremor, enemy_bleed = enemyCombat(enemy_attack,defense,user_health, "Random Kaki")
+
             elif current_location == "Le Rouge Contemporary Hall":
                 print("dih")
             elif current_location == "Le Noir Contemporary Hall":
