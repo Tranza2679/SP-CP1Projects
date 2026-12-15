@@ -1,8 +1,4 @@
 #Santiago Pineda, Text based adventure
-# File "p:\SP-CP1Projects\SP-CP1Projects-13\grand_magasin_sisyphe.py", line 4
-    #print("Hello world"
-        # ^
-#LogicError: Did you really think you could do that?
 import random
 import time
 level = 0
@@ -22,6 +18,11 @@ user_health = 50
 defense = 3
 ally_pattern_change = 0
 rank = ""
+special_ability = ""
+item_attack = 0
+item_defense = 0
+guard = False
+current_weapon = ''
 items = []
 weapons_list_owned = []
 weapon_list = ["Gaunlet", "Noir handbag", "Noir cane", "Noir shoe", "Hammer of the Le Noir Brand manager", "Umbrella of the B3F manager", "Cage of infinite replays", "Scissors of the Alterationist", "Star wand of the King of Needleworks", "Maw of Blackthread", "Colorful thread of Putty", "Knife of the Sous Chef", "Le Rouge Nail", 'Duel Distored nails of Le Rouge', "Le Rouge Sickle", "Whip of Buffet"]
@@ -169,6 +170,12 @@ def user_combat(attack, health, charge, enemy_health, enemy_defense, weapon, lev
     global special_ability
     global basic_attack
     global guard
+    global tremor 
+    global bleed
+    global item_attack
+    global item_defense 
+    global special_ability
+    global enemy_bleed
     while True:
         try:
             print("What will you perform?\n1. attack\n2. special skill\n3. defense\n4. special ability") #Gets what action they wish to do
@@ -180,20 +187,19 @@ def user_combat(attack, health, charge, enemy_health, enemy_defense, weapon, lev
             print("Please write it as the number associated with it!")
         else:
             break
-                   
+        item_attack, item_defense, special_ability = special_abilities(weapon)
     if action == 1: #Doing a basic attack on the enemy if they are guarding or not, and changes effects or what is printed out based on the faction choosed
         print("You use your turn to do a basic attack on the enemy.")
         while True:
             try:
-                action = str(input("Will you use your skill to clash with the enemy's skill or will you do an unopposed attack")).strip()
+                action = str(input("Will you use your skill to clash with the enemy's skill or will you do an unopposed attack: ")).strip()
                 if action != "clash" and action != "unopposed":
                     print("Note please just write clash or unopposed.")
                     continue
             except:
                 print("You are unable to do that")
             else:
-                break
-        item_attack, item_defense, special_ability = special_abilities(weapon)        
+                break       
         if level == 65:
             basic_attack = (random.randint(15,30) + item_attack + attack) - enemy_defense
             if action == "clash":
@@ -245,30 +251,27 @@ def user_combat(attack, health, charge, enemy_health, enemy_defense, weapon, lev
                 return basic_attack, action
             else:
                 enemy_health -= basic_attack
-        for i,item in weapon_list(0,15):
+        for i, item in enumerate(weapon_list):
             if item == weapon and i <= 7:
-                if i <= 2 and i != 3:
-                    tremor += random.randint(1,3)
+                if i <= 2:
+                    tremor += random.randint(1, 3)
                 elif i == 3:
-                    tremor += random.randint(2,5)
+                    tremor += random.randint(2, 5)
                 else:
-                    tremor += random.randint(5,10)
+                     tremor += random.randint(5, 10)
                 print(f"You inflicted {tremor} tremor on the enemy")
-            elif item == weapon and i >= 7:
-                if i <= 11 and i != 12:
-                    bleed += random.randint(2,6)
+            elif item == weapon and i >= 8:
+                if i <= 11:
+                    bleed += random.randint(2, 6)
                 elif i == 12:
-                    bleed += random.randint(1,3)
-                elif i <= 13 and i != 15:
-                    bleed += random.randint(3,7)
-                elif i == 15:
-                    bleed += random.randint(5,15)
+                    bleed += random.randint(1, 3)
+                elif i <= 14:
+                    bleed += random.randint(3, 7)
+                else:
+                    bleed += random.randint(5, 15)
                 print(f"You inflicted {bleed} bleed on the enemy")
-            else:
-                pass
         charge += random.randint(3,5)
         print(f"Your attack did {basic_attack} damage")
-        return enemy_health, health, tremor, bleed, charge
 
     elif action == 2:
         if charge >= 10:
@@ -348,7 +351,9 @@ def user_combat(attack, health, charge, enemy_health, enemy_defense, weapon, lev
     
     if enemy_bleed >= 0:
         health -= enemy_bleed
-    return enemy_health, health, guard
+        if enemy_bleed >= 75:
+            enemy_bleed /= 2
+    return enemy_health, health, tremor, bleed, charge, guard 
 
 
 def enemyCombat(enemy_attack, enemy_health, user_defense, user_health, enemy_name):
@@ -412,7 +417,7 @@ def enemyCombat(enemy_attack, enemy_health, user_defense, user_health, enemy_nam
 
     return user_health, enemy_health, pattern_change,enemy_tremor, enemy_bleed
 
-def pwie(user,health, attack, charge, ally_charge, item_one, item_two, enemy_health):
+def pwie(user, attack, ally_charge, item_one, item_two, enemy_health):
     global pattern
     global skill 
     pattern = ["Don't get hurty", "Go away", "Perk Up", "Crimson Nail", "Bapatism of Crimson Nails"]
@@ -583,9 +588,21 @@ def objectives(path,num_use, complete,num_remove, first_time):
         pass
 
 def floor_one(current_path, first_time):
+    global tremor
+    global bleed
+    global user_health
+    global guard
+    global enemy_tremor
+    global enemy_bleed
+    global preservation
+    global pulsation
+    global weapon
+    global pattern_change 
+
     if current_path == "Le Noir" and first_time == True:
         print("You wake up in the middle of a department store. Moments before, you were sentenced to death for returning back to where you were born")
         current_location = "Casualwear Hall"
+        weapon = "Gaunlet"
     else:
         pass
 
@@ -603,9 +620,9 @@ def floor_one(current_path, first_time):
                 print("Initiate Combat.")
                 enemy_health = 40
                 enemy_defense = 2
-                enemy_attack = 4
+                enemy_attack = 3
                 while True:
-                    enemy_health, user_health, tremor, bleed, preservation = user_combat(attack, user_health, preservation, enemy_health, enemy_defense, "Gaunlet", level=15)
+                    enemy_health, user_health, tremor, bleed, preservation, guard = user_combat(attack, user_health, preservation, enemy_health, enemy_defense, "Gaunlet", level=15)
                     user_health, enemy_health, pattern_change, enemy_tremor, enemy_bleed = enemyCombat(enemy_attack,defense,user_health, "Random Kaki")
 
             elif current_location == "Le Rouge Contemporary Hall":
@@ -625,6 +642,8 @@ def floor_one(current_path, first_time):
                 else:
                     break
             current_location = where_to_go
+        else:
+            pass
 
 def floor_two(current_path,conditionals):
     if current_path == "Le Noir":
@@ -635,11 +654,5 @@ def floor_two(current_path,conditionals):
 
             
 
-
-"""def map(location):
-    while True:
-        try:
-            where_to_go = str(input("Where will you go?"))
-            if where_to_go not in gms_map["FLoor one"].keys() or where_to_go not in gms_map["Floor two"].keys() or where_to_go not in gms_map[]"""
 
 floor_one("Le Noir", True)
